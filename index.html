@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NayePankh Foundation AI-powered Resource Optimization & Campaign Impact Predictor Dashboard — Machine Learning driven NGO analytics platform." />
+  <meta name="keywords" content="NayePankh, NGO, AI, machine learning, donation predictor, campaign analytics, impact score" />
+  <title>NayePankh · AI Predictor Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Chart.js Datalabels plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════ PARTICLE CANVAS ═══════════════════════════ -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- ═══════════════════════════ SIDEBAR NAV ═══════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <path d="M14 2L3 8.5V19.5L14 26L25 19.5V8.5L14 2Z" fill="url(#logoGrad)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+        <path d="M14 8L9 11V17L14 20L19 17V11L14 8Z" fill="rgba(255,255,255,0.15)"/>
+        <defs>
+          <linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#f97316"/>
+            <stop offset="1" stop-color="#ec4899"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <span class="logo-name">NayePankh</span>
+      <span class="logo-sub">AI Analytics</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">MAIN</div>
+    <a href="#" class="nav-item active" data-section="overview">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Overview</span>
+    </a>
+    <a href="#" class="nav-item" data-section="predictor">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <span>Predictor</span>
+      <span class="nav-badge">ML</span>
+    </a>
+    <a href="#" class="nav-item" data-section="analytics">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Analytics</span>
+    </a>
+    <a href="#" class="nav-item" data-section="campaigns">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Campaigns</span>
+    </a>
+    <a href="#" class="nav-item" data-section="explainability">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Explainability</span>
+      <span class="nav-badge new">SHAP</span>
+    </a>
+
+    <div class="nav-section-label" style="margin-top:1.5rem">TOOLS</div>
+    <a href="#" class="nav-item" data-section="history">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>History</span>
+    </a>
+    <a href="#" class="nav-item" data-section="optimizer">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <span>Optimizer</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="model-status">
+      <span class="status-dot"></span>
+      <div>
+        <div class="status-label">Model Status</div>
+        <div class="status-value">RF v2.4 · Live</div>
+      </div>
+    </div>
+    <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+      <svg id="themeIconSun" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg id="themeIconMoon" class="theme-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════ MOBILE TOPBAR ═══════════════════════════ -->
+<header class="mobile-topbar">
+  <button class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </button>
+  <span class="mobile-title">NayePankh AI</span>
+  <button class="theme-toggle-mobile" id="themeToggleMobile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+  </button>
+</header>
+
+<!-- ═══════════════════════════ MAIN CONTENT ═══════════════════════════ -->
+<main class="main-content" id="mainContent">
+
+  <!-- ──────────── SECTION: OVERVIEW ──────────── -->
+  <section class="page-section active" id="sec-overview">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Mission Control <span class="gradient-text">Dashboard</span></h1>
+        <p class="page-subtitle">Real-time NGO campaign intelligence powered by Random Forest ML</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" id="refreshBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          Refresh
+        </button>
+        <button class="btn btn-primary" id="exportBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--accent:#f97316">
+        <div class="kpi-icon" style="background:rgba(249,115,22,0.15)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="kpi-data">
+          <div class="kpi-value" data-count="847" data-suffix="">0</div>
+          <div class="kpi-label">Total Campaigns</div>
+          <div class="kpi-delta positive">↑ 12.4% this month</div>
+        </div>
+      </div>
+      <div class="kpi-card" style="--accent:#10b981">
+        <div class="kpi-icon" style="background:rgba(16,185,129,0.15)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="kpi-data">
+          <div class="kpi-value" data-count="38.6" data-suffix="L" data-decimal="1">0</div>
+          <div class="kpi-label">Donations (INR)</div>
+          <div class="kpi-delta positive">↑ 8.7% this month</div>
+        </div>
+      </div>
+      <div class="kpi-card" style="--accent:#6366f1">
+        <div class="kpi-icon" style="background:rgba(99,102,241,0.15)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="kpi-data">
+          <div class="kpi-value" data-count="2340" data-suffix="">0</div>
+          <div class="kpi-label">Active Volunteers</div>
+          <div class="kpi-delta positive">↑ 5.2% this month</div>
+        </div>
+      </div>
+      <div class="kpi-card" style="--accent:#ec4899">
+        <div class="kpi-icon" style="background:rgba(236,72,153,0.15)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div class="kpi-data">
+          <div class="kpi-value" data-count="73.2" data-suffix="%" data-decimal="1">0</div>
+          <div class="kpi-label">Avg Impact Score</div>
+          <div class="kpi-delta negative">↓ 1.1% this month</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Monthly Donation Trends</h3>
+          <div class="chart-controls">
+            <button class="chart-btn active" data-chart="donationLine" data-range="6m">6M</button>
+            <button class="chart-btn" data-chart="donationLine" data-range="1y">1Y</button>
+            <button class="chart-btn" data-chart="donationLine" data-range="2y">2Y</button>
+          </div>
+        </div>
+        <div class="chart-wrapper"><canvas id="donationLineChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Campaign Distribution by Cause</h3>
+        </div>
+        <div class="chart-wrapper chart-wrapper--sm"><canvas id="causeDonutChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="chart-grid-3">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Regional Performance</h3></div>
+        <div class="chart-wrapper"><canvas id="regionalBarChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Volunteer Engagement</h3></div>
+        <div class="chart-wrapper"><canvas id="volunteerAreaChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Model Performance</h3></div>
+        <div class="chart-wrapper chart-wrapper--sm"><canvas id="modelRadarChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────── SECTION: PREDICTOR ──────────── -->
+  <section class="page-section" id="sec-predictor">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Impact <span class="gradient-text">Predictor</span></h1>
+        <p class="page-subtitle">ML inference engine — Random Forest Regressor (n_estimators=200, R²=0.94)</p>
+      </div>
+      <div class="model-selector-group">
+        <label class="model-chip active" data-model="rf">
+          <input type="radio" name="mlModel" value="rf" checked hidden/> RF Regressor
+        </label>
+        <label class="model-chip" data-model="gb">
+          <input type="radio" name="mlModel" value="gb" hidden/> GBM
+        </label>
+        <label class="model-chip" data-model="lr">
+          <input type="radio" name="mlModel" value="lr" hidden/> Linear
+        </label>
+      </div>
+    </div>
+
+    <div class="predictor-grid">
+      <!-- Input Form -->
+      <div class="card predictor-form-card">
+        <div class="card-header">
+          <h3 class="card-title">Campaign Parameters</h3>
+          <span class="badge badge-primary">Inference Ready</span>
+        </div>
+
+        <form id="predictorForm" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Campaign Budget (INR)
+                <span class="form-tooltip" title="Total allocated budget for this campaign run">ⓘ</span>
+              </label>
+              <div class="input-wrapper">
+                <span class="input-prefix">₹</span>
+                <input type="number" id="inp-budget" class="form-input" placeholder="15000" min="1000" max="500000" value="25000" />
+              </div>
+              <div class="form-error" id="err-budget"></div>
+              <input type="range" id="sl-budget" class="range-slider" min="1000" max="150000" value="25000" step="1000"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Volunteers Assigned</label>
+              <div class="input-wrapper">
+                <input type="number" id="inp-volunteers" class="form-input" placeholder="15" min="1" max="200" value="18"/>
+              </div>
+              <div class="form-error" id="err-volunteers"></div>
+              <input type="range" id="sl-volunteers" class="range-slider" min="1" max="100" value="18"/>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Target Audience Age (Median)</label>
+              <div class="input-wrapper">
+                <input type="number" id="inp-age" class="form-input" placeholder="22" min="5" max="70" value="22"/>
+              </div>
+              <div class="form-error" id="err-age"></div>
+              <input type="range" id="sl-age" class="range-slider" min="5" max="70" value="22"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Campaign Duration (Days)</label>
+              <div class="input-wrapper">
+                <input type="number" id="inp-duration" class="form-input" placeholder="30" min="1" max="180" value="21"/>
+              </div>
+              <div class="form-error" id="err-duration"></div>
+              <input type="range" id="sl-duration" class="range-slider" min="1" max="180" value="21"/>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Social Media Reach (K followers)</label>
+              <div class="input-wrapper">
+                <input type="number" id="inp-social" class="form-input" placeholder="120" min="0" max="10000" value="120"/>
+              </div>
+              <input type="range" id="sl-social" class="range-slider" min="0" max="1000" value="120"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Prior Campaigns Run</label>
+              <div class="input-wrapper">
+                <input type="number" id="inp-prior" class="form-input" placeholder="5" min="0" max="50" value="5"/>
+              </div>
+              <input type="range" id="sl-prior" class="range-slider" min="0" max="30" value="5"/>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Region</label>
+              <select id="inp-region" class="form-select">
+                <option value="1.15">Delhi NCR</option>
+                <option value="1.12">Mumbai</option>
+                <option value="1.10">Pune</option>
+                <option value="1.08">Chennai</option>
+                <option value="1.07">Hyderabad</option>
+                <option value="1.05">Kolkata</option>
+                <option value="0.95">Jaipur</option>
+                <option value="0.90">Lucknow</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Primary Cause</label>
+              <select id="inp-cause" class="form-select">
+                <option value="1.20">Education</option>
+                <option value="1.15">Healthcare</option>
+                <option value="1.10">Women Empowerment</option>
+                <option value="1.05">Nutrition</option>
+                <option value="0.95">Environment</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-predict" id="predictBtn">
+            <span class="btn-text">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Run ML Inference
+            </span>
+            <span class="btn-loader hidden">
+              <span class="spinner"></span> Inferencing…
+            </span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Results Panel -->
+      <div class="results-panel">
+        <!-- Gauge -->
+        <div class="card gauge-card">
+          <div class="card-header">
+            <h3 class="card-title">Predicted Impact Score</h3>
+            <span class="badge" id="modelBadge">RF Model</span>
+          </div>
+          <div class="gauge-container">
+            <canvas id="gaugeCanvas" width="260" height="160"></canvas>
+            <div class="gauge-center-text">
+              <span class="gauge-score" id="gaugeScore">--</span>
+              <span class="gauge-unit">/ 100</span>
+            </div>
+          </div>
+          <div class="gauge-meta">
+            <div class="gauge-meta-item">
+              <span class="gm-label">Confidence</span>
+              <span class="gm-value" id="confidenceVal">--</span>
+            </div>
+            <div class="gauge-meta-item">
+              <span class="gm-label">CI (95%)</span>
+              <span class="gm-value" id="ciVal">--</span>
+            </div>
+            <div class="gauge-meta-item">
+              <span class="gm-label">Tier</span>
+              <span class="gm-value" id="tierVal">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="card recommendations-card">
+          <div class="card-header"><h3 class="card-title">AI Recommendations</h3></div>
+          <div id="recommendationsList" class="recommendations-list">
+            <div class="rec-placeholder">Run inference to get personalized recommendations</div>
+          </div>
+        </div>
+
+        <!-- Live Score Comparison -->
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Score vs Baseline</h3></div>
+          <div class="chart-wrapper chart-wrapper--xs"><canvas id="comparisonChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────── SECTION: ANALYTICS ──────────── -->
+  <section class="page-section" id="sec-analytics">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Deep <span class="gradient-text">Analytics</span></h1>
+        <p class="page-subtitle">Statistical breakdown of historical campaign performance metrics</p>
+      </div>
+    </div>
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Budget vs Impact Scatter (ROI Clusters)</h3></div>
+        <div class="chart-wrapper"><canvas id="scatterChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Campaign Duration vs Engagement</h3></div>
+        <div class="chart-wrapper"><canvas id="durationBubbleChart"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Model Accuracy Over Iterations</h3></div>
+        <div class="chart-wrapper"><canvas id="modelAccuracyChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Feature Correlation Heatmap</h3></div>
+        <div class="chart-wrapper"><canvas id="correlationChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────── SECTION: CAMPAIGNS ──────────── -->
+  <section class="page-section" id="sec-campaigns">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Campaign <span class="gradient-text">Intelligence</span></h1>
+        <p class="page-subtitle">Live campaign registry with ML-scored performance metrics</p>
+      </div>
+      <div class="header-actions">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="campaignSearch" placeholder="Search campaigns…" />
+        </div>
+        <select class="form-select" id="causeFilter" style="width:auto;padding:.4rem .8rem">
+          <option value="">All Causes</option>
+          <option>Education</option>
+          <option>Healthcare</option>
+          <option>Environment</option>
+          <option>Nutrition</option>
+          <option>Women Empowerment</option>
+        </select>
+      </div>
+    </div>
+    <div class="card table-card">
+      <div class="table-wrapper">
+        <table class="data-table" id="campaignTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-col="id">ID <span class="sort-icon">↕</span></th>
+              <th class="sortable" data-col="name">Campaign Name <span class="sort-icon">↕</span></th>
+              <th class="sortable" data-col="region">Region <span class="sort-icon">↕</span></th>
+              <th class="sortable" data-col="cause">Cause <span class="sort-icon">↕</span></th>
+              <th class="sortable" data-col="budget">Budget (₹) <span class="sort-icon">↕</span></th>
+              <th class="sortable" data-col="volunteers">Volunteers <span class="sort-icon">↕</span></th>
+              <th class="sortable" data-col="score">Impact Score <span class="sort-icon">↕</span></th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="campaignTableBody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="tableCount" class="table-count">Showing 0 campaigns</span>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────── SECTION: EXPLAINABILITY ──────────── -->
+  <section class="page-section" id="sec-explainability">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Model <span class="gradient-text">Explainability</span></h1>
+        <p class="page-subtitle">SHAP-style feature attribution — understand every prediction</p>
+      </div>
+    </div>
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Global Feature Importance (RF)</h3></div>
+        <div class="chart-wrapper"><canvas id="featureImportanceChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">SHAP Value Waterfall (Last Prediction)</h3></div>
+        <div id="shapWaterfall" class="shap-waterfall">
+          <div class="shap-placeholder">Run a prediction to see SHAP attribution breakdown</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Partial Dependence — Budget vs Impact Score</h3>
+        <span class="badge badge-primary">PDP Plot</span>
+      </div>
+      <div class="chart-wrapper"><canvas id="pdpChart"></canvas></div>
+    </div>
+    <div class="card model-metrics-card">
+      <div class="card-header"><h3 class="card-title">Model Comparison Metrics</h3></div>
+      <div class="metrics-grid">
+        <div class="metric-row header-row">
+          <span>Model</span><span>R²</span><span>RMSE</span><span>MAE</span><span>CV R²</span><span>Training Time</span>
+        </div>
+        <div class="metric-row highlight">
+          <span><span class="badge badge-primary">Selected</span> Random Forest</span>
+          <span class="metric-good">0.9412</span><span>3.24</span><span>2.18</span>
+          <span class="metric-good">0.9387 ± 0.012</span><span>4.2s</span>
+        </div>
+        <div class="metric-row">
+          <span>Gradient Boosting</span>
+          <span class="metric-good">0.9268</span><span>3.71</span><span>2.53</span>
+          <span>0.9221 ± 0.018</span><span>6.8s</span>
+        </div>
+        <div class="metric-row">
+          <span>Linear Regression</span>
+          <span>0.8104</span><span>7.92</span><span>6.10</span>
+          <span>0.8067 ± 0.031</span><span>0.1s</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────── SECTION: HISTORY ──────────── -->
+  <section class="page-section" id="sec-history">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Prediction <span class="gradient-text">History</span></h1>
+        <p class="page-subtitle">Log of all ML inference runs in this session</p>
+      </div>
+      <button class="btn btn-ghost" id="clearHistoryBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        Clear History
+      </button>
+    </div>
+    <div class="card">
+      <div class="chart-wrapper" style="height:280px"><canvas id="historyLineChart"></canvas></div>
+    </div>
+    <div class="card table-card" style="margin-top:1.5rem">
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Timestamp</th><th>Model</th><th>Budget</th><th>Volunteers</th><th>Region</th><th>Cause</th><th>Impact Score</th><th>Tier</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr><td colspan="9" class="empty-row">No predictions yet. Run the inference engine to begin.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────── SECTION: OPTIMIZER ──────────── -->
+  <section class="page-section" id="sec-optimizer">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Campaign <span class="gradient-text">Optimizer</span></h1>
+        <p class="page-subtitle">Auto-tune campaign parameters to maximize predicted impact</p>
+      </div>
+    </div>
+    <div class="optimizer-grid">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Optimization Constraints</h3></div>
+        <div class="opt-form">
+          <div class="form-group">
+            <label class="form-label">Max Budget (INR)</label>
+            <div class="input-wrapper"><span class="input-prefix">₹</span>
+              <input type="number" id="opt-maxBudget" class="form-input" value="50000"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Volunteers</label>
+            <input type="number" id="opt-maxVol" class="form-input" value="30"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Duration (Days)</label>
+            <input type="number" id="opt-maxDur" class="form-input" value="60"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Region</label>
+            <select id="opt-region" class="form-select">
+              <option value="1.15">Delhi NCR</option>
+              <option value="1.12">Mumbai</option>
+              <option value="1.10">Pune</option>
+              <option value="1.08">Chennai</option>
+              <option value="1.07">Hyderabad</option>
+              <option value="1.05">Kolkata</option>
+              <option value="0.95">Jaipur</option>
+              <option value="0.90">Lucknow</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Primary Cause</label>
+            <select id="opt-cause" class="form-select">
+              <option value="1.20">Education</option>
+              <option value="1.15">Healthcare</option>
+              <option value="1.10">Women Empowerment</option>
+              <option value="1.05">Nutrition</option>
+              <option value="0.95">Environment</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="runOptimizerBtn" style="width:100%;margin-top:.5rem">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Run Optimizer (Grid Search)
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Optimal Configuration Found</h3></div>
+        <div id="optimizerResults" class="optimizer-results">
+          <div class="opt-placeholder">Configure constraints and run optimizer to find the best campaign setup</div>
+        </div>
+      </div>
+      <div class="card" style="grid-column: 1/-1">
+        <div class="card-header"><h3 class="card-title">Optimization Landscape</h3></div>
+        <div class="chart-wrapper"><canvas id="optimizerChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════════ TOAST NOTIFICATIONS ═══════════════════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════════════════════ LOADING OVERLAY ═══════════════════════════ -->
+<div class="loading-overlay hidden" id="loadingOverlay">
+  <div class="loading-content">
+    <div class="loader-ring"></div>
+    <div class="loader-text" id="loaderText">Initialising…</div>
+    <div class="loader-progress"><div class="loader-bar" id="loaderBar"></div></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
